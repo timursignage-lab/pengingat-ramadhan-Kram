@@ -57,6 +57,7 @@ export default defineConfig(() => {
         workbox: {
           maximumFileSizeToCacheInBytes: 12 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
+          globIgnores: ['**/image_*.png', '**/*.pdf'],
           importScripts: ['/sw-alarm.js'],
           runtimeCaching: [
             {
