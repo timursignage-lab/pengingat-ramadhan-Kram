@@ -18,13 +18,11 @@ import {
   HadithQuoteItem,
   PrayerKey,
 } from '../types';
-import { SPONSORS } from '../data/sponsors';
 import {
   diffDaysBetweenKeys,
   formatDurationHMS,
   formatTimeWithSecondsInCity,
 } from '../utils/kemenagSchedule';
-import { SponsorLogoImage, SponsorSection } from './SponsorSection';
 
 interface TodayViewProps {
   now: Date;
@@ -270,64 +268,42 @@ export const TodayView: React.FC<TodayViewProps> = ({
             </div>
 
             <div className="mt-6 pt-6 border-t border-emerald-800/80">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-                <div className="min-w-0 flex-1">
-                  <p className="text-lg sm:text-xl font-semibold text-amber-200 text-balance">
-                    {countdownInfo.primaryLabel}
+              <p className="text-lg sm:text-xl font-semibold text-amber-200 text-balance">
+                {countdownInfo.primaryLabel}
+              </p>
+
+              {countdownInfo.mode === 'after-maghrib' ? (
+                <div className="mt-3">
+                  <p className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+                    Selamat Berbuka Puasa
                   </p>
-
-                  {countdownInfo.mode === 'after-maghrib' ? (
-                    <div className="mt-3">
-                      <p className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
-                        Selamat Berbuka Puasa
-                      </p>
-                      <p className="mt-3 text-lg text-emerald-100 tabular-nums">
-                        {countdownInfo.secondaryNote} dalam{' '}
-                        <strong className="text-amber-200 font-bold">
-                          {countdownInfo.primaryDuration.fullText}
-                        </strong>
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="mt-3">
-                      <div
-                        className="text-5xl sm:text-6xl font-extrabold tracking-tight tabular-nums text-white"
-                        aria-live="polite"
-                      >
-                        {countdownInfo.primaryDuration.hours}
-                        <span className="text-amber-200 mx-1">:</span>
-                        {countdownInfo.primaryDuration.minutes}
-                        <span className="text-amber-200 mx-1">:</span>
-                        {countdownInfo.primaryDuration.seconds}
-                      </div>
-                      <p className="mt-3 text-base sm:text-lg text-emerald-100">
-                        {countdownInfo.primarySub}
-                      </p>
-                      <p className="mt-1 text-sm sm:text-base text-emerald-200/90 tabular-nums">
-                        {countdownInfo.secondaryNote}
-                      </p>
-                    </div>
-                  )}
+                  <p className="mt-3 text-lg text-emerald-100 tabular-nums">
+                    {countdownInfo.secondaryNote} dalam{' '}
+                    <strong className="text-amber-200 font-bold">
+                      {countdownInfo.primaryDuration.fullText}
+                    </strong>
+                  </p>
                 </div>
-
-                {SPONSORS.some((s) => s.tier === 'utama') && (
-                  <div className="shrink-0 sm:w-56 pt-1 sm:pt-0">
-                    <p className="text-xs font-semibold text-emerald-100/90 text-left sm:text-center mb-2.5">
-                      Sponsor Utama
-                    </p>
-                    <div className="flex flex-row sm:flex-col items-center justify-start sm:justify-center gap-5 sm:gap-3.5">
-                      {SPONSORS.filter((s) => s.tier === 'utama').map((sponsor) => (
-                        <div key={sponsor.id} className="flex items-center justify-center">
-                          <SponsorLogoImage
-                            sponsor={sponsor}
-                            sizeClass="h-11 sm:h-12 drop-shadow-sm"
-                          />
-                        </div>
-                      ))}
-                    </div>
+              ) : (
+                <div className="mt-3">
+                  <div
+                    className="text-5xl sm:text-6xl font-extrabold tracking-tight tabular-nums text-white"
+                    aria-live="polite"
+                  >
+                    {countdownInfo.primaryDuration.hours}
+                    <span className="text-amber-200 mx-1">:</span>
+                    {countdownInfo.primaryDuration.minutes}
+                    <span className="text-amber-200 mx-1">:</span>
+                    {countdownInfo.primaryDuration.seconds}
                   </div>
-                )}
-              </div>
+                  <p className="mt-3 text-base sm:text-lg text-emerald-100">
+                    {countdownInfo.primarySub}
+                  </p>
+                  <p className="mt-1 text-sm sm:text-base text-emerald-200/90 tabular-nums">
+                    {countdownInfo.secondaryNote}
+                  </p>
+                </div>
+              )}
 
               {countdownInfo.mode === 'fasting' && (
                 <div className="mt-5">
@@ -412,9 +388,19 @@ export const TodayView: React.FC<TodayViewProps> = ({
 
             {!todayHadith ? (
               <div className="pt-5">
-                <p className={`${textScale.body} text-slate-600`}>
-                  Bacaan hadis dan kutipan tidak tersedia.
+                <p className={`${textScale.body} font-semibold text-slate-900`}>
+                  Daftar hadis dan kutipan belum dimasukkan.
                 </p>
+                <p className={`mt-2 ${textScale.body} text-slate-600`}>
+                  Aplikasi ini tidak mengarang hadis. Silakan masukkan daftar hadis sahih (lengkap dengan perawi dan nomor) serta kutipan harian dari daftar Anda sendiri.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => onOpenTab('hadith')}
+                  className="mt-5 inline-flex items-center justify-center min-h-[52px] px-6 py-3 rounded-2xl bg-emerald-800 text-white text-base sm:text-lg font-bold hover:bg-emerald-900 transition-colors cursor-pointer"
+                >
+                  Masukkan Daftar Hadis &amp; Kutipan
+                </button>
               </div>
             ) : (
               <div className="pt-5 space-y-6">
@@ -427,8 +413,8 @@ export const TodayView: React.FC<TodayViewProps> = ({
                       &ldquo;{todayHadith.hadithText}&rdquo;
                     </blockquote>
                     <p className={`mt-3 ${textScale.label} font-semibold text-slate-600`}>
-                      Perawi: {todayHadith.narrator}
-                      {todayHadith.hadithNumber ? ` · ${todayHadith.hadithNumber}` : ''}
+                      {todayHadith.narrator || 'Perawi belum diisi'}
+                      {todayHadith.hadithNumber ? ` · No. ${todayHadith.hadithNumber}` : ''}
                     </p>
                   </div>
                 )}
@@ -441,7 +427,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
                     </p>
                     {todayHadith.quoteAuthor && (
                       <p className={`mt-2 ${textScale.label} text-slate-600`}>
-                        Sumber: {todayHadith.quoteAuthor}
+                        — {todayHadith.quoteAuthor}
                       </p>
                     )}
                   </div>
@@ -453,7 +439,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
                     onClick={() => onOpenTab('hadith')}
                     className="text-base font-semibold text-emerald-800 hover:text-emerald-950 underline underline-offset-4 min-h-[44px] cursor-pointer"
                   >
-                    Lihat Daftar Lengkap 30 Hari
+                    Kelola Daftar Hadis &amp; Kutipan
                   </button>
                 </div>
               </div>
@@ -559,9 +545,6 @@ export const TodayView: React.FC<TodayViewProps> = ({
           </div>
         </section>
       </div>
-
-      {/* Bagian Sponsor Pendukung (jika ada) */}
-      <SponsorSection fontSizeMode={fontSizeMode} showMain={false} />
     </div>
   );
 };
