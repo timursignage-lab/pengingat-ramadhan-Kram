@@ -1,25 +1,26 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, CalendarDays, Clock, Settings, WifiOff } from 'lucide-react';
 import { AlarmOverlayModal } from './components/AlarmOverlayModal';
-import { HadithManagerView } from './components/HadithManagerView';
+import { HadithReaderView } from './components/HadithReaderView';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { ScheduleView } from './components/ScheduleView';
 import { SettingsView } from './components/SettingsView';
 import { TodayView } from './components/TodayView';
 import { CITIES, DEFAULT_CITY } from './data/cities';
+import { RAMADAN_HADITH_LIST } from './data/hadithData';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
 import {
   ActiveAlarmAlert,
   AlarmPreferences,
   CityOption,
   FontSizeMode,
-  HadithQuoteItem,
   PrayerKey,
 } from './types';
 import { alarmAudio } from './utils/alarmAudio';
 import {
   addDaysToDateKey,
   computeKemenagSchedule,
+  diffDaysBetweenKeys,
   getCityDateKey,
 } from './utils/kemenagSchedule';
 import {
@@ -36,7 +37,6 @@ type TabId = 'today' | 'schedule' | 'hadith' | 'settings';
 const STORAGE_KEYS = {
   cityId: 'pr_city_id',
   ramadanStart: 'pr_ramadan_start',
-  hadithList: 'pr_hadith_list',
   alarmPrefs: 'pr_alarm_prefs',
   fontSizeMode: 'pr_font_size',
 };
@@ -77,9 +77,7 @@ export default function App() {
     readStorage<string>(STORAGE_KEYS.ramadanStart, '2027-02-08')
   );
 
-  const [hadithList, setHadithList] = useState<HadithQuoteItem[]>(() =>
-    readStorage<HadithQuoteItem[]>(STORAGE_KEYS.hadithList, [])
-  );
+  const hadithList = RAMADAN_HADITH_LIST;
 
   const [alarmPrefs, setAlarmPrefs] = useState<AlarmPreferences>(() => ({
     ...DEFAULT_ALARM_PREFS,
@@ -122,14 +120,6 @@ export default function App() {
       // Abaikan
     }
   }, [ramadanStartDate]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEYS.hadithList, JSON.stringify(hadithList));
-    } catch {
-      // Abaikan
-    }
-  }, [hadithList]);
 
   useEffect(() => {
     try {
@@ -500,9 +490,12 @@ export default function App() {
         )}
 
         {activeTab === 'hadith' && (
-          <HadithManagerView
+          <HadithReaderView
             hadithList={hadithList}
-            onSaveList={setHadithList}
+            currentRamadanDay={(() => {
+              const offset = diffDaysBetweenKeys(ramadanStartDate, todayDateKey);
+              return offset >= 0 && offset < 30 ? offset + 1 : null;
+            })()}
             fontSizeMode={fontSizeMode}
           />
         )}
